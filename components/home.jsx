@@ -1,0 +1,33 @@
+ "use client";
+import Link from "next/link";
+import {useMemo,useState} from "react";
+import {Search,ShieldCheck,BookOpen,Network,Terminal,LockKeyhole,Shield,Cloud,BrainCircuit,ChevronRight,ArrowUpRight,Clock3,Sparkles} from "lucide-react";
+import {categories,lessons} from "../data/content";
+const icons=[Network,Terminal,LockKeyhole,Shield,ShieldCheck,LockKeyhole,Search,Cloud,BrainCircuit,Shield,Search,Network,BookOpen,Shield,ChevronRight];
+export default function Home(){
+ const [query,setQuery]=useState("");const [filter,setFilter]=useState("All");
+ const visible=useMemo(()=>categories.filter(c=>(filter==="All"||c.level===filter)&&(!query||[c.title,c.description,c.topics.join(" ")].join(" ").toLowerCase().includes(query.toLowerCase()))),[query,filter]);
+ const foundLessons=useMemo(()=>lessons.filter(l=>!query||[l.title,l.subtitle,l.category].join(" ").toLowerCase().includes(query.toLowerCase())).slice(0,8),[query]);
+ return <main>
+  <section className="hero">
+   <div className="hero-grid"/>
+   <div className="hero-content"><div className="eyebrow"><i className="pulse-dot"/> YOUR FREE CYBERSECURITY LEARNING HUB</div>
+    <h1>Cybersecurity,<br/><span>made understandable.</span></h1>
+    <p className="hero-copy">Go from curious beginner to confident practitioner. Learn concepts through simple explanations, visual guides, real-world examples and hands-on practice.</p>
+    <div className="hero-actions"><a className="button button-primary" href="#curriculum">Explore the curriculum <ChevronRight size={17}/></a><a className="button button-quiet" href="#roadmap"><BookOpen size={17}/> View learning path</a></div>
+    <div className="hero-proof"><div className="proof-item"><strong>15</strong><span>Learning domains</span></div><i className="proof-divider"/><div className="proof-item"><strong>{lessons.length}+</strong><span>Starter lessons</span></div><i className="proof-divider"/><div className="proof-item"><strong>Free</strong><span>Open learning</span></div></div>
+   </div>
+   <div className="hero-visual"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="orbit orbit-three"/><div className="core-shield"><ShieldCheck size={76}/></div><div className="float-card card-top"><span className="mini-icon green"><Network size={15}/></span><span><b>Network security</b><small>Understand the foundation</small></span><i className="status-dot"/></div><div className="float-card card-bottom"><span className="mini-icon purple"><LockKeyhole size={15}/></span><span><b>Access protected</b><small>Identity & authentication</small></span><i className="status-check">✓</i></div><div className="visual-label">LEARN · PRACTICE · UNDERSTAND</div></div>
+  </section>
+  <section className="search-section"><div className="search-wrap"><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search concepts, tools, topics... e.g. DNS, SIEM, XSS"/>{query&&<button className="clear-search" onClick={()=>setQuery("")}>Clear</button>}<kbd>SEARCH</kbd></div><p>Not sure where to start? Begin with <a href="/category/networking">Networking Fundamentals <ArrowUpRight size={12}/></a></p></section>
+  <section className="section" id="curriculum"><div className="section-heading"><div><div className="eyebrow">THE KNOWLEDGE LIBRARY</div><h2>Explore the curriculum<span className="heading-period">.</span></h2><p>15 connected domains. Start with the basics, then go deeper.</p></div><div className="section-count"><strong>{visible.length.toString().padStart(2,"0")}</strong><span>DOMAINS SHOWN</span></div></div>
+   <div className="filters">{["All","Beginner","Intermediate","Advanced"].map(f=><button key={f} onClick={()=>setFilter(f)} className={filter===f?"filter active":"filter"}>{f}</button>)}</div>
+   <div className="category-grid">{visible.map((c,i)=>{const Icon=icons[i%icons.length];return <Link className="category-card" href={`/category/${c.slug}`} key={c.slug}><div className="card-topline"><span className="category-icon"><Icon size={19}/></span><span className="category-number">{c.number} / 15</span></div><h3>{c.title}</h3><p>{c.description}</p><div className="topic-tags">{c.topics.slice(0,4).map(t=><span key={t}>{t}</span>)}</div><div className="card-footer"><span className={`level level-${c.level.toLowerCase()}`}>{c.level}</span><span className="lesson-count">{lessons.filter(l=>l.category===c.slug).length} lessons <ArrowUpRight size={14}/></span></div></Link>})}{visible.length===0&&<div className="empty-state">No domains match. Try another keyword.</div>}</div>
+  </section>
+  <section className="section lessons-section" id="lessons"><div className="section-heading"><div><div className="eyebrow">PICK UP WHERE YOU ARE</div><h2>Start with a lesson<span className="heading-period">.</span></h2><p>Structured lessons designed to make complex ideas click.</p></div><span className="text-link">FOUNDATION SERIES <ArrowUpRight size={14}/></span></div>
+   <div className="lesson-list">{foundLessons.map((l,i)=><Link className="lesson-row" href={`/learn/${l.slug}`} key={l.slug}><span className="lesson-index">{String(i+1).padStart(2,"0")}</span><span className="lesson-main"><strong>{l.title}</strong><small>{l.subtitle}</small></span><span className="lesson-category">{categories.find(c=>c.slug===l.category)?.title}</span><span className="lesson-duration"><Clock3 size={14}/> {l.minutes} min</span><ChevronRight className="lesson-arrow" size={18}/></Link>)}{foundLessons.length===0&&<div className="empty-state">No lessons match this search.</div>}</div>
+   <p className="content-note"><Sparkles size={15}/> Search across the lesson library or explore a subject to see its full collection.</p>
+  </section>
+  <section className="roadmap-section" id="roadmap"><div className="roadmap-inner"><div><div className="eyebrow">A CLEAR WAY FORWARD</div><h2>Build your knowledge.<br/><span>One concept at a time.</span></h2><p>Don't try to learn everything at once. Understand computers and networks first, then operating systems, security fundamentals, tools and specializations.</p><a href="/category/networking" className="button button-primary">Start your learning path <ChevronRight size={17}/></a></div><div className="roadmap-steps">{[["01","Build the foundation","Networking · Linux · Operating systems","START HERE"],["02","Understand security","Cryptography · Web security · IAM",""],["03","Practice the work","Ethical hacking · SOC · SIEM · Forensics",""],["04","Choose a specialization","Cloud · AI security · Threat intelligence",""]].map(s=><div className="roadmap-step" key={s[0]}><span>{s[0]}</span><div><b>{s[1]}</b><small>{s[2]}</small></div>{s[3]&&<i>{s[3]}</i>}</div>)}</div></div></section>
+ </main>
+}
